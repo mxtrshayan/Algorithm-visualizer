@@ -1,0 +1,57 @@
+/* Comfortable reading sizes for the educational content and controls. */
+@media(max-width:740px){.algorithm-nav{white-space:normal}}
+body{font-size:16px}
+.workspace-label{font-size:10px;letter-spacing:1px}
+.nav-link,.algorithm-nav button{font-size:14px}
+.category-label{font-size:12px}
+.algorithm-nav button{padding-top:10px;padding-bottom:10px}
+.sidebar-bottom strong,.sidebar-bottom p{font-size:12px}
+.sidebar-bottom button{font-size:11px}
+.breadcrumb{font-size:13px}
+.page-heading p,.algorithm-heading p{font-size:14px}
+.button{font-size:13px;padding:10px 14px}
+.dataset-label strong{font-size:14px}
+.dataset-label div>span{font-size:11px}
+.dataset-preview span{font-size:12px}
+.algorithm-title h2{font-size:24px}
+.pill{font-size:10px}
+.panel-toolbar>strong{font-size:14px}
+.view-tabs button{font-size:13px}
+.execution-status{font-size:11px}
+.code-intro,.code-note{font-size:12px}
+.pseudocode li{font-size:11px;padding-top:8px;padding-bottom:8px;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;align-items:flex-start}
+.pseudocode li:before{font-size:10px}
+.live-metrics>div{font-size:13px;padding:7px 0}
+.live-metrics strong{font-size:14px}
+.live-heading{font-size:10px}
+.live-heading span{font-size:8px}
+.bar-value{font-size:12px}
+.bar-index{font-size:11px}
+.legend span{font-size:11px}
+.explanation p{font-size:13px}
+.explanation div>span{font-size:10px}
+.explanation>span:last-child{font-size:11px}
+.play-button{height:38px;font-size:13px;min-width:102px}
+.speed-control,.speed-control output{font-size:12px}
+.timeline-wrap>div{font-size:11px}
+.metric-row span{font-size:13px}
+.metric-row small{font-size:11px}
+.behavior-panel>p{font-size:14px}
+.panel-kicker{font-size:11px}
+.panel-kicker .pill{font-size:10px}
+.timing strong{font-size:15px}
+.timing span,.text-button,details{font-size:12px}
+.chart-caption,.growth-legend button{font-size:11px}
+.growth-panel select{font-size:12px}
+.analysis-subtitle{font-size:12px}
+.main-footer{font-size:11px}
+.dialog-subtitle,.guide-content p{font-size:14px}
+label{font-size:14px}
+.field-help{font-size:12px}
+.tree-node text{font-size:12px}
+.tree-node .node-caption{font-size:10px}
+.tree-node.active .node-caption{fill:var(--muted)}
+@media(min-width:1200px){.studio-grid{grid-template-columns:minmax(0,1fr) 310px}.bars-view,.array-view,.tree-view{height:315px}}
+@media(max-width:1200px){.algorithm-nav button{font-size:13px}.pseudocode li{font-size:10px}.execution-status{font-size:10px}.sidebar-bottom strong,.sidebar-bottom p{font-size:11px}.view-tabs button{font-size:12px}.explanation>span:last-child{font-size:10px}}
+@media(max-width:1000px){.pseudocode li{font-size:12px}.dataset-preview{max-width:200px}}
+@media(max-width:740px){.algorithm-nav button{font-size:12px;padding:8px 9px}.page-heading p,.algorithm-heading p{font-size:13px}.dataset-label strong{font-size:13px}.dataset-preview{max-width:none}.dataset-preview span{font-size:11px}.dataset-actions .button{font-size:12px}.view-tabs button{font-size:11px}.execution-status{font-size:9px}.legend{gap:9px}.legend span{font-size:10px}.bar-value{font-size:10px}.bar-index{font-size:9px}.play-button{min-width:82px;font-size:12px}.speed-control,.speed-control output{font-size:11px}.explanation p{font-size:12px}.explanation>span:last-child{font-size:9px}.explanation div>span{font-size:9px}.metric-row span{font-size:12px}.metric-row small{font-size:10px}.behavior-panel>p{font-size:13px}.panel-kicker{flex-wrap:wrap}.timing span,.text-button{font-size:10px}.main-footer{font-size:10px}}
