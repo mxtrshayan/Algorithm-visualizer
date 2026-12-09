@@ -44,6 +44,7 @@ On macOS/Linux, install Java 21, Maven, and Tomcat 10.1, run `mvn verify`, and c
 - Exact Java snapshots, synchronized pseudocode, explanations, active indices, visited values, and permanently settled values.
 - Best/average/worst theoretical time, auxiliary space, justified input classifications, comparison/swap/write/iteration/recursive-call counters, independent execution timing, and an interactive reference growth chart.
 - Light/dark themes, responsive layouts, locally bundled fonts, keyboard controls, field guide, and JSON trace export.
+- JasperReports PDF downloads with the execution's Java metrics, datasets, analysis, complexity bounds, and page numbering.
 - “Use sorted result” explicitly promotes Java's output to the next input for Binary Search.
 - The chart menu switches between theoretical growth and the actual operation totals from the selected execution.
 
@@ -83,6 +84,7 @@ src/main/java/studio/algo/
   trace/Trace.java                 Per-request snapshots, counters, call graph
   dataset/DatasetService.java      Validation, random generation, Apache POI
   analysis/ComplexityAnalyzer.java Theoretical and observed analysis
+  report/PdfReportService.java    JasperReports execution PDFs
   service/ExecutionService.java    Validation, timing, trace orchestration
   web/HomeServlet.java            JSP controller
   web/ApiServlet.java             JSON and multipart controllers
@@ -107,8 +109,9 @@ To extend: add an algorithm catalog entry and pseudocode, implement it in `Algor
 | POST | `/algo-studio/api/dataset` | `mode=random`, `size=12`, `min=5`, `max=90` |
 | POST multipart | `/algo-studio/api/dataset` | `mode=excel`, `file=<workbook>` |
 | POST | `/algo-studio/api/execute` | `algorithm=bubble`, `data=3,1,2`, optional search `target=2` |
+| POST | `/algo-studio/api/report` | `algorithm=bubble`, `data=3,1,2`, optional search `target=2` |
 
-Responses use JSON; invalid input returns HTTP 400, oversized multipart bodies return 413. Execution returns input/output arrays, complete events, call nodes, cumulative metrics, timings, found index, and analysis. A found index of −1 means absent (or a sorting execution).
+Responses use JSON; invalid input returns HTTP 400, oversized multipart bodies return 413. Execution returns input/output arrays, complete events, call nodes, cumulative metrics, timings, found index, and analysis. A found index of −1 means absent (or a sorting execution). Generate PDF Report uses the most recent execution in the same session and downloads a JasperReports PDF; the endpoint rejects missing or stale executions rather than recalculating report metrics.
 
 ## Tests
 
@@ -116,7 +119,7 @@ Responses use JSON; invalid input returns HTTP 400, oversized multipart bodies r
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
 ```
 
-JUnit covers every sort over empty/singleton/ordered/reversed/duplicate/negative/boundary inputs and deterministic random arrays of sizes 1–80; permutation preservation; traced/untraced parity; immutable input and history; exact counters; valid recursive intervals; search hits/misses/duplicates; Binary Search rejection; manual/random validation; and both Excel formats and malformed contents.
+JUnit covers every sort over empty/singleton/ordered/reversed/duplicate/negative/boundary inputs and deterministic random arrays of sizes 1–80; permutation preservation; traced/untraced parity; immutable input and history; exact counters; valid recursive intervals; search hits/misses/duplicates; Binary Search rejection; manual/random validation; both Excel formats and malformed contents; and PDF validity, extracted report content, and metric parity.
 
 Optional browser QA uses Node and Playwright only as test tools; neither is needed to build or run the application:
 

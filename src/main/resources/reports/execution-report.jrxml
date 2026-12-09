@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="AlgoStudioExecutionReport" pageWidth="595" pageHeight="842"
+              columnWidth="511" leftMargin="42" rightMargin="42" topMargin="36" bottomMargin="18"
+              whenNoDataType="AllSectionsNoDetail" isTitleNewPage="false">
+    <style name="Title" fontName="DM Sans" fontSize="22" isBold="true" forecolor="#202438"/>
+    <style name="Subtitle" fontName="DM Sans" fontSize="9" forecolor="#697087"/>
+    <style name="Section" fontName="DM Sans" fontSize="11" isBold="true" forecolor="#5548B8"/>
+    <style name="Label" fontName="DM Sans" fontSize="8" isBold="true" forecolor="#687087"/>
+    <style name="Value" fontName="DM Sans" fontSize="9" forecolor="#252A3A"/>
+    <style name="DatasetValue" fontName="DM Sans" fontSize="8" forecolor="#252A3A"/>
+    <style name="Body" fontName="DM Sans" fontSize="9" forecolor="#34394B"/>
+    <style name="Small" fontName="DM Sans" fontSize="8" forecolor="#697087"/>
+    <parameter name="generatedAt" class="java.lang.String"/>
+    <parameter name="algorithmName" class="java.lang.String"/>
+    <parameter name="algorithmDescription" class="java.lang.String"/>
+    <parameter name="inputDataset" class="java.lang.String"/>
+    <parameter name="outputDataset" class="java.lang.String"/>
+    <parameter name="searchResult" class="java.lang.String"/>
+    <parameter name="comparisons" class="java.lang.String"/>
+    <parameter name="swaps" class="java.lang.String"/>
+    <parameter name="writes" class="java.lang.String"/>
+    <parameter name="iterations" class="java.lang.String"/>
+    <parameter name="recursiveCalls" class="java.lang.String"/>
+    <parameter name="executionTime" class="java.lang.String"/>
+    <parameter name="bestComplexity" class="java.lang.String"/>
+    <parameter name="averageComplexity" class="java.lang.String"/>
+    <parameter name="worstComplexity" class="java.lang.String"/>
+    <parameter name="spaceComplexity" class="java.lang.String"/>
+    <parameter name="caseLabel" class="java.lang.String"/>
+    <parameter name="observedComplexity" class="java.lang.String"/>
+    <parameter name="analysisExplanation" class="java.lang.String"/>
+    <title>
+        <band height="62">
+            <staticText>
+                <reportElement style="Title" x="0" y="0" width="360" height="31"/>
+                <text><![CDATA[Algo Studio]]></text>
+            </staticText>
+            <staticText>
+                <reportElement style="Subtitle" x="0" y="34" width="360" height="15"/>
+                <text><![CDATA[ALGORITHM EXECUTION REPORT]]></text>
+            </staticText>
+            <textField>
+                <reportElement style="Small" x="351" y="9" width="160" height="16"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA["Generated " + $P{generatedAt}]]></textFieldExpression>
+            </textField>
+            <line>
+                <reportElement x="0" y="60" width="511" height="1" forecolor="#E1E4EE"/>
+            </line>
+        </band>
+    </title>
+    <detail>
+        <band height="680" splitType="Stretch">
+            <staticText><reportElement style="Section" x="0" y="0" width="511" height="18"/><text><![CDATA[Execution overview]]></text></staticText>
+            <textField><reportElement style="Title" x="0" y="22" width="511" height="30"/><textFieldExpression><![CDATA[$P{algorithmName}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement style="Body" x="0" y="54" width="511" height="29"/><textFieldExpression><![CDATA[$P{algorithmDescription}]]></textFieldExpression></textField>
+            <line><reportElement x="0" y="91" width="511" height="1" forecolor="#E1E4EE"/></line>
+
+            <staticText><reportElement style="Section" x="0" y="103" width="511" height="18"/><text><![CDATA[Dataset]]></text></staticText>
+            <staticText><reportElement style="Label" x="0" y="128" width="511" height="12"/><text><![CDATA[INPUT]]></text></staticText>
+            <textField textAdjust="StretchHeight"><reportElement style="DatasetValue" x="0" y="143" width="511" height="66" backcolor="#F5F6FA" mode="Opaque"/><box leftPadding="8" rightPadding="8" topPadding="2" bottomPadding="2"/><textFieldExpression><![CDATA[$P{inputDataset}]]></textFieldExpression></textField>
+            <staticText><reportElement style="Label" x="0" y="217" width="511" height="12"/><text><![CDATA[OUTPUT]]></text></staticText>
+            <textField textAdjust="StretchHeight"><reportElement style="DatasetValue" x="0" y="232" width="511" height="66" backcolor="#F5F6FA" mode="Opaque"/><box leftPadding="8" rightPadding="8" topPadding="2" bottomPadding="2"/><textFieldExpression><![CDATA[$P{outputDataset}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement style="Small" x="0" y="303" width="511" height="15"/><textFieldExpression><![CDATA[$P{searchResult}]]></textFieldExpression></textField>
+            <line><reportElement x="0" y="324" width="511" height="1" forecolor="#E1E4EE"/></line>
+
+            <staticText><reportElement style="Section" x="0" y="336" width="511" height="18"/><text><![CDATA[Execution metrics]]></text></staticText>
+            <rectangle><reportElement x="0" y="361" width="511" height="111" backcolor="#F5F6FA" mode="Opaque" forecolor="#F5F6FA"/></rectangle>
+            <staticText><reportElement style="Label" x="12" y="371" width="155" height="12"/><text><![CDATA[COMPARISONS]]></text></staticText>
+            <textField><reportElement style="Value" x="12" y="386" width="155" height="17"/><textFieldExpression><![CDATA[$P{comparisons}]]></textFieldExpression></textField>
+            <staticText><reportElement style="Label" x="180" y="371" width="145" height="12"/><text><![CDATA[SWAPS]]></text></staticText>
+            <textField><reportElement style="Value" x="180" y="386" width="145" height="17"/><textFieldExpression><![CDATA[$P{swaps}]]></textFieldExpression></textField>
+            <staticText><reportElement style="Label" x="350" y="371" width="145" height="12"/><text><![CDATA[WRITES]]></text></staticText>
+            <textField><reportElement style="Value" x="350" y="386" width="145" height="17"/><textFieldExpression><![CDATA[$P{writes}]]></textFieldExpression></textField>
+            <staticText><reportElement style="Label" x="12" y="418" width="155" height="12"/><text><![CDATA[ITERATIONS]]></text></staticText>
+            <textField><reportElement style="Value" x="12" y="433" width="155" height="17"/><textFieldExpression><![CDATA[$P{iterations}]]></textFieldExpression></textField>
+            <staticText><reportElement style="Label" x="180" y="418" width="145" height="12"/><text><![CDATA[RECURSIVE CALLS]]></text></staticText>
+            <textField><reportElement style="Value" x="180" y="433" width="145" height="17"/><textFieldExpression><![CDATA[$P{recursiveCalls}]]></textFieldExpression></textField>
+            <staticText><reportElement style="Label" x="350" y="418" width="145" height="12"/><text><![CDATA[EXECUTION TIME]]></text></staticText>
+            <textField><reportElement style="Value" x="350" y="433" width="155" height="17"/><textFieldExpression><![CDATA[$P{executionTime}]]></textFieldExpression></textField>
+            <line><reportElement x="0" y="484" width="511" height="1" forecolor="#E1E4EE"/></line>
+
+            <staticText><reportElement style="Section" x="0" y="496" width="511" height="18"/><text><![CDATA[Complexity]]></text></staticText>
+            <staticText><reportElement style="Label" x="0" y="522" width="155" height="12"/><text><![CDATA[BEST-CASE TIME]]></text></staticText>
+            <textField><reportElement style="Value" x="0" y="537" width="155" height="18"/><textFieldExpression><![CDATA[$P{bestComplexity}]]></textFieldExpression></textField>
+            <staticText><reportElement style="Label" x="180" y="522" width="155" height="12"/><text><![CDATA[AVERAGE-CASE TIME]]></text></staticText>
+            <textField><reportElement style="Value" x="180" y="537" width="155" height="18"/><textFieldExpression><![CDATA[$P{averageComplexity}]]></textFieldExpression></textField>
+            <staticText><reportElement style="Label" x="355" y="522" width="156" height="12"/><text><![CDATA[WORST-CASE TIME]]></text></staticText>
+            <textField><reportElement style="Value" x="355" y="537" width="156" height="18"/><textFieldExpression><![CDATA[$P{worstComplexity}]]></textFieldExpression></textField>
+            <staticText><reportElement style="Label" x="0" y="563" width="155" height="12"/><text><![CDATA[SPACE COMPLEXITY]]></text></staticText>
+            <textField><reportElement style="Value" x="0" y="578" width="155" height="18"/><textFieldExpression><![CDATA[$P{spaceComplexity}]]></textFieldExpression></textField>
+            <line><reportElement x="0" y="607" width="511" height="1" forecolor="#E1E4EE"/></line>
+
+            <staticText><reportElement style="Section" x="0" y="619" width="511" height="18"/><text><![CDATA[Execution analysis]]></text></staticText>
+            <textField><reportElement style="Label" x="0" y="644" width="511" height="13"/><textFieldExpression><![CDATA[$P{caseLabel} + "  -  " + $P{observedComplexity}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement style="Body" x="0" y="660" width="511" height="20"/><textFieldExpression><![CDATA[$P{analysisExplanation}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+    <pageFooter>
+        <band height="22">
+            <line><reportElement x="0" y="0" width="511" height="1" forecolor="#E1E4EE"/></line>
+            <staticText><reportElement style="Small" x="0" y="6" width="200" height="12"/><text><![CDATA[Algo Studio - Java execution engine]]></text></staticText>
+            <textField>
+                <reportElement style="Small" x="405" y="6" width="43" height="12"/>
+                <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+            <staticText><reportElement style="Small" x="449" y="6" width="20" height="12"/><text><![CDATA[of]]></text></staticText>
+            <textField evaluationTime="Report">
+                <reportElement style="Small" x="470" y="6" width="41" height="12"/>
+                <textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>

@@ -45,10 +45,10 @@
   async function execute() {
     pause();const version=++state.request;if(state.abort)state.abort.abort();state.abort=new AbortController();
     state.execution=null;state.index=0;state.loading=true;state.treeKey='';$('tree-svg').replaceChildren();clearAnalysis();error('error-banner','');
-    document.body.classList.add('loading');$('export').disabled=true;$('use-result').disabled=true;render();
+    document.body.classList.add('loading');$('export').disabled=true;$('report-button').disabled=true;$('use-result').disabled=true;render();
     try {
       const result=await api('execute',new URLSearchParams({algorithm:state.algorithm,data:state.dataset.join(','),target:$('target').value}),state.abort.signal);
-      if(version!==state.request)return;state.execution=result;state.index=0;updateAnalysis();$('export').disabled=false;$('use-result').disabled=false;
+      if(version!==state.request)return;state.execution=result;state.index=0;updateAnalysis();$('export').disabled=false;$('report-button').disabled=false;$('use-result').disabled=false;
     } catch(ex) {if(ex.name!=='AbortError' && version===state.request)error('error-banner',ex.message);}
     finally {if(version===state.request){state.loading=false;document.body.classList.remove('loading');render();}}
   }
@@ -167,6 +167,21 @@
   }
   $('growth-scale').addEventListener('change',drawGrowth);
   $('run-search').addEventListener('click',execute);$('target').addEventListener('change',execute);
+  $('report-button').addEventListener('click',async()=>{
+    if(!state.execution || state.loading)return;
+    const button=$('report-button');button.disabled=true;button.setAttribute('aria-busy','true');error('error-banner','');
+    try {
+      const response=await fetch(`${base}/api/report`,{method:'POST',body:new URLSearchParams({algorithm:state.algorithm,data:state.dataset.join(','),target:$('target').value}),headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}});
+      if(!response.ok) {
+        let message='The PDF report could not be generated. Please retry.';
+        try {const body=await response.json();if(body.error)message=body.error;}catch{}
+        throw new Error(message);
+      }
+      if(!response.headers.get('Content-Type')?.toLowerCase().includes('application/pdf'))throw new Error('The server returned an invalid PDF report.');
+      const url=URL.createObjectURL(await response.blob()),link=document.createElement('a');link.href=url;link.download=`algo-studio-${state.algorithm}-report.pdf`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('PDF execution report downloaded.');
+    } catch(ex) {error('error-banner',ex.message || 'The PDF report could not be generated. Please retry.');}
+    finally {button.disabled=!state.execution || state.loading;button.removeAttribute('aria-busy');}
+  });
   $('export').addEventListener('click',()=>{if(!state.execution)return;const blob=new Blob([JSON.stringify(state.execution,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`algo-studio-${state.algorithm}-trace.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Complete Java execution trace exported.');});
   $('use-result').addEventListener('click',async()=>{if(!state.execution || definition().search)return;state.dataset=[...state.execution.output];state.source='sorted result';updateDatasetPreview();await execute();toast('Sorted output is now your input dataset.');});
   $('shuffle').addEventListener('click',async()=>{pause();$('shuffle').disabled=true;try{const data=await api('dataset',new URLSearchParams({mode:'random',size:state.dataset.length,min:5,max:90}));state.dataset=data.data;state.source='random input';updateDatasetPreview();await execute();}catch(ex){error('error-banner',ex.message);}finally{$('shuffle').disabled=false;}});

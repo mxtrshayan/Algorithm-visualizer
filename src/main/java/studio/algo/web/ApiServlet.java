@@ -7,12 +7,14 @@ import jakarta.servlet.http.*;
 import studio.algo.dataset.DatasetService;
 import studio.algo.model.Algorithm;
 import studio.algo.service.ExecutionService;
+import studio.algo.report.PdfReportService;
 import java.io.IOException;
 import java.util.*;
 
 @WebServlet("/api/*")
 @MultipartConfig(maxFileSize=3*1024*1024,maxRequestSize=4*1024*1024,fileSizeThreshold=1024*1024)
 public final class ApiServlet extends HttpServlet {
+    private static final String REPORT_SESSION_ATTRIBUTE=ApiServlet.class.getName()+".lastExecutionReport";
     private final Gson gson=new Gson();
     private final DatasetService datasets=new DatasetService();
     @Override protected void doGet(HttpServletRequest req,HttpServletResponse res) throws IOException {
@@ -46,7 +48,36 @@ public final class ApiServlet extends HttpServlet {
                 case "/execute" -> {
                     Algorithm a=Algorithm.fromId(req.getParameter("algorithm"));int[] data=datasets.manual(req.getParameter("data"));
                     int target=a.search() ? datasets.number(req.getParameter("target")) : 0;
-                    send(res,200,new ExecutionService().execute(a,data,target));
+                    var execution=new ExecutionService().execute(a,data,target);
+                    req.getSession().setAttribute(REPORT_SESSION_ATTRIBUTE,PdfReportService.snapshot(a,execution));
+                    send(res,200,execution);
+                }
+                case "/report" -> {
+                    Algorithm a=Algorithm.fromId(req.getParameter("algorithm"));int[] data=datasets.manual(req.getParameter("data"));
+                    int target=a.search() ? datasets.number(req.getParameter("target")) : 0;
+                    HttpSession session=req.getSession(false);
+                    Object cached=session==null ? null : session.getAttribute(REPORT_SESSION_ATTRIBUTE);
+                    if(!(cached instanceof PdfReportService.ReportData execution)) {
+                        send(res,400,Map.of("error","Run an algorithm before requesting a PDF report."));
+                        return;
+                    }
+                    if(!a.id.equals(execution.algorithmId()) || !Arrays.equals(data,execution.input())
+                            || target!=execution.target()) {
+                        send(res,409,Map.of("error","The execution has changed. Run the algorithm again before requesting its report."));
+                        return;
+                    }
+                    byte[] pdf;
+                    try {
+                        pdf=new PdfReportService().generate(a,execution);
+                    } catch(Exception ex) {
+                        getServletContext().log("PDF report generation failed",ex);
+                        send(res,500,Map.of("error","The PDF report could not be generated. Please retry."));
+                        return;
+                    }
+                    res.setStatus(200);res.setContentType("application/pdf");
+                    res.setHeader("Content-Disposition","attachment; filename=\"algo-studio-"+a.id+"-report.pdf\"");
+                    res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");
+                    res.setContentLengthLong(pdf.length);res.getOutputStream().write(pdf);
                 }
                 default -> send(res,404,Map.of("error","Endpoint not found."));
             }

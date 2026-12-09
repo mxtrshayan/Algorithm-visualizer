@@ -1,6 +1,7 @@
 /* Comfortable reading sizes for the educational content and controls. */
 @media(max-width:740px){.algorithm-nav{white-space:normal}}
 body{font-size:16px}
+.heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .workspace-label{font-size:10px;letter-spacing:1px}
 .nav-link,.algorithm-nav button{font-size:14px}
 .category-label{font-size:12px}

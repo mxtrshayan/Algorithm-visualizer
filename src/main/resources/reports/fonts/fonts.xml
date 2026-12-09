@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fontFamilies>
+    <fontFamily name="DM Sans">
+        <normal>reports/fonts/font-1.ttf</normal>
+        <bold>reports/fonts/font-4.ttf</bold>
+        <italic>reports/fonts/font-1.ttf</italic>
+        <boldItalic>reports/fonts/font-4.ttf</boldItalic>
+        <pdfEncoding>Identity-H</pdfEncoding>
+        <pdfEmbedded>true</pdfEmbedded>
+    </fontFamily>
+</fontFamilies>
