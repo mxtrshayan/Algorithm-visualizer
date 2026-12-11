@@ -1,13 +1,16 @@
 package studio.algo;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import studio.algo.model.Algorithm;
 import studio.algo.report.PdfReportService;
+import studio.algo.service.ExecutionJob;
 import studio.algo.service.ExecutionService;
+import studio.algo.trace.Trace;
 
 import java.io.ByteArrayInputStream;
 import java.util.Arrays;
@@ -27,10 +30,11 @@ class PdfReportTest {
         assertTrue(pdf.length > 1000);
         assertEquals("%PDF-", new String(pdf, 0, 5, java.nio.charset.StandardCharsets.US_ASCII));
         try (PDDocument document = PDDocument.load(new ByteArrayInputStream(pdf))) {
-            assertEquals(1, document.getNumberOfPages());
+            assertEquals(2, document.getNumberOfPages());
             String text = new PDFTextStripper().getText(document);
             assertTrue(text.contains("Algo Studio"));
             assertTrue(text.contains("Selection Sort"));
+            assertTrue(text.contains("EXECUTION STATUS: Completed"));
             assertTrue(text.contains("[4, 1, 3]"));
             assertTrue(text.contains("[1, 3, 4]"));
             assertMetric(text, "COMPARISONS", execution.metrics().comparisons());
@@ -40,7 +44,10 @@ class PdfReportTest {
             assertTrue(text.contains("N/A (non-recursive)"));
             assertTrue(text.contains("Best-case time") || text.contains("BEST-CASE TIME"));
             assertTrue(text.contains("Selection Sort always scans the remaining suffix:"));
-            assertTrue(text.contains("Page 1 of 1"));
+            assertTrue(text.contains("Page 1 of 2"));
+            assertTrue(text.contains("Execution graph"));
+            assertTrue(text.contains("Tree visualization is not applicable"));
+            assertEquals(1,imageCount(document));
         }
     }
 
@@ -61,6 +68,9 @@ class PdfReportTest {
             assertTrue(text.contains("Merge Sort"));
             assertTrue(text.contains("RECURSIVE CALLS"));
             assertMetric(text, "RECURSIVE CALLS", recursive.metrics().recursiveCalls());
+            assertTrue(text.contains("Trace-derived tree through step"));
+            assertTrue(text.contains("cumulative comparisons, swaps, and writes"));
+            assertTrue(imageCount(document)>=2);
         }
     }
 
@@ -106,6 +116,95 @@ class PdfReportTest {
             assertTrue(text.contains("RECURSIVE CALLS"));
             assertTrue(text.contains("Page 1 of " + document.getNumberOfPages()));
         }
+    }
+
+    @Test
+    void partialAndFailureReportsAreStatusSpecificAndNeverClaimSuccessfulOutput() throws Exception {
+            int[] input={5,4,3,2,1};
+            ExecutionJob stopped=new ExecutionJob(Algorithm.BUBBLE,input,0);
+            assertThrows(Trace.ExecutionStoppedException.class,()->executions.executeTraced(
+                    Algorithm.BUBBLE,input,0,stopped::stopRequested,event->{
+                        stopped.append(event);
+                        if(event.metrics().comparisons()==3)stopped.requestStop();
+                    }));
+            stopped.stop();
+            var partial=stopped.snapshot(0);
+            int step=Math.min(3,partial.events().size()-1);
+            byte[] partialPdf=reports.generateStatusReport(Algorithm.BUBBLE,partial,"partial",step);
+            try(PDDocument document=PDDocument.load(new ByteArrayInputStream(partialPdf))) {
+                String text=new PDFTextStripper().getText(document);
+                assertTrue(text.contains("PARTIAL EXECUTION REPORT"));
+                assertTrue(text.contains("EXECUTION STATUS: Stopped by User"));
+                assertTrue(text.contains("CURRENT PLAYBACK ARRAY - INCOMPLETE"));
+                assertTrue(text.contains(Arrays.toString(partial.events().get(step).array())));
+                assertFalse(text.contains(Arrays.toString(new int[]{1,2,3,4,5})));
+                assertTrue(text.contains("Execution was stopped by the user before completion."));
+                assertMetric(text,"COMPARISONS",partial.events().get(step).metrics().comparisons());
+            }
+            assertThrows(IllegalArgumentException.class,()->reports.generateStatusReport(Algorithm.BUBBLE,partial,"completed",step));
+            assertThrows(IllegalArgumentException.class,()->reports.generateStatusReport(Algorithm.BUBBLE,partial,"partial",0));
+
+            ExecutionJob failed=new ExecutionJob(Algorithm.QUICK,input,0);
+            failed.append(new Trace.Event("ready",0,"Ready.",input,new int[0],new boolean[input.length],
+                    new boolean[input.length],0,input.length-1,-1,input.length,-1,0,
+                    new Trace.Metrics(0,0,0,0,0),0));
+            failed.append(new Trace.Event("compare",5,"Compared pivot values.",input,new int[]{0,3},
+                    new boolean[input.length],new boolean[input.length],0,input.length-1,0,input.length,-1,0,
+                    new Trace.Metrics(1,0,0,0,1),10));
+            failed.fail(new IllegalStateException("simulated partition failure"));
+            var failure=failed.snapshot(0);
+            byte[] failurePdf=reports.generateStatusReport(Algorithm.QUICK,failure,"failure",1);
+            try(PDDocument document=PDDocument.load(new ByteArrayInputStream(failurePdf))) {
+                String text=new PDFTextStripper().getText(document);
+                assertTrue(text.contains("FAILURE REPORT"));
+                assertTrue(text.contains("EXECUTION STATUS: Failed"));
+                assertTrue(text.contains("LAST DISPLAYED ARRAY STATE - NOT A SUCCESSFUL OUTPUT"));
+                assertTrue(text.contains("simulated partition failure"));
+                assertMetric(text,"COMPARISONS",1);
+            }
+        assertThrows(IllegalArgumentException.class,()->reports.generateStatusReport(Algorithm.QUICK,failure,"partial",1));
+    }
+
+    @Test
+    void progressReportUsesOnlyMetricsAndArrayThroughDisplayedStep() throws Exception {
+        int[] input={4,2,1};
+        var execution=executions.executeTraced(Algorithm.MERGE,input,0,()->false,event->{});
+        ExecutionJob running=new ExecutionJob(Algorithm.MERGE,input,0);
+        execution.events().forEach(running::append);
+        var snapshot=running.snapshot(0);
+        try(PDDocument document=PDDocument.load(new ByteArrayInputStream(
+                reports.generateStatusReport(Algorithm.MERGE,snapshot,"progress",0)))) {
+            String text=new PDFTextStripper().getText(document);
+            assertTrue(text.contains("PARTIAL PLAYBACK REPORT"));
+            assertTrue(text.contains("CURRENT PLAYBACK ARRAY"));
+            assertTrue(text.contains(Arrays.toString(input)));
+            assertMetric(text,"COMPARISONS",0);
+        }
+        int step=Math.min(3,snapshot.events().size()-2);
+        Trace.Event displayed=snapshot.events().get(step);
+        try(PDDocument document=PDDocument.load(new ByteArrayInputStream(
+                reports.generateStatusReport(Algorithm.MERGE,snapshot,"progress",step)))) {
+            String text=new PDFTextStripper().getText(document);
+            assertTrue(text.contains("PARTIAL PLAYBACK REPORT"));
+            assertTrue(text.contains("EXECUTION STATUS: Playback in progress"));
+            assertTrue(text.contains("CURRENT PLAYBACK ARRAY"));
+            assertTrue(text.contains(Arrays.toString(displayed.array())));
+            assertMetric(text,"COMPARISONS",displayed.metrics().comparisons());
+            assertTrue(text.contains("Trace-derived tree through step"));
+            assertTrue(imageCount(document)>=2);
+        }
+        assertThrows(IllegalArgumentException.class,()->reports.generateStatusReport(
+                Algorithm.MERGE,snapshot,"completed",step));
+    }
+
+    private int imageCount(PDDocument document) throws Exception {
+        int count=0;
+        for(var page:document.getPages()) {
+            var resources=page.getResources();
+            for(var name:resources.getXObjectNames())
+                if(resources.getXObject(name) instanceof PDImageXObject)count++;
+        }
+        return count;
     }
 
     private void assertMetric(String text, String label, long value) {

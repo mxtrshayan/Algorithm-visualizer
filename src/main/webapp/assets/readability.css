@@ -52,6 +52,15 @@ label{font-size:14px}
 .tree-node text{font-size:12px}
 .tree-node .node-caption{font-size:10px}
 .tree-node.active .node-caption{fill:var(--muted)}
+.tree-node.pending rect{fill:var(--panel);stroke:var(--muted);stroke-dasharray:3 2}
+.tree-node.comparing rect,.tree-node.comparing circle{fill:var(--compare);stroke:var(--compare)}
+.tree-node.pivot rect,.tree-node.pivot circle{fill:var(--swap);stroke:var(--swap)}
+.tree-node.found rect{fill:var(--sorted);stroke:var(--sorted)}
+.tree-edge.branch-left,.tree-edge.branch-right{stroke:var(--accent);stroke-width:3}
+.tree-result{fill:var(--swap);font:700 13px 'DM Sans',sans-serif}
+.execution-status[data-status="running"]{color:var(--compare)}
+.execution-status[data-status="completed"]{color:var(--sorted)}
+.execution-status[data-status="stopped"],.execution-status[data-status="failed"]{color:var(--swap)}
 @media(min-width:1200px){.studio-grid{grid-template-columns:minmax(0,1fr) 310px}.bars-view,.array-view,.tree-view{height:315px}}
 @media(max-width:1200px){.algorithm-nav button{font-size:13px}.pseudocode li{font-size:10px}.execution-status{font-size:10px}.sidebar-bottom strong,.sidebar-bottom p{font-size:11px}.view-tabs button{font-size:12px}.explanation>span:last-child{font-size:10px}}
 @media(max-width:1000px){.pseudocode li{font-size:12px}.dataset-preview{max-width:200px}}

@@ -14,6 +14,11 @@
     <style name="Body" fontName="DM Sans" fontSize="9" forecolor="#34394B"/>
     <style name="Small" fontName="DM Sans" fontSize="8" forecolor="#697087"/>
     <parameter name="generatedAt" class="java.lang.String"/>
+    <parameter name="reportSubtitle" class="java.lang.String"/>
+    <parameter name="executionStatus" class="java.lang.String"/>
+    <parameter name="playbackPosition" class="java.lang.String"/>
+    <parameter name="metricsHeading" class="java.lang.String"/>
+    <parameter name="stateLabel" class="java.lang.String"/>
     <parameter name="algorithmName" class="java.lang.String"/>
     <parameter name="algorithmDescription" class="java.lang.String"/>
     <parameter name="inputDataset" class="java.lang.String"/>
@@ -32,16 +37,19 @@
     <parameter name="caseLabel" class="java.lang.String"/>
     <parameter name="observedComplexity" class="java.lang.String"/>
     <parameter name="analysisExplanation" class="java.lang.String"/>
+    <parameter name="operationGraph" class="java.awt.Image"/>
+    <parameter name="treeVisualization" class="java.awt.Image"/>
+    <parameter name="treeDescription" class="java.lang.String"/>
     <title>
         <band height="62">
             <staticText>
                 <reportElement style="Title" x="0" y="0" width="360" height="31"/>
                 <text><![CDATA[Algo Studio]]></text>
             </staticText>
-            <staticText>
+            <textField>
                 <reportElement style="Subtitle" x="0" y="34" width="360" height="15"/>
-                <text><![CDATA[ALGORITHM EXECUTION REPORT]]></text>
-            </staticText>
+                <textFieldExpression><![CDATA[$P{reportSubtitle}]]></textFieldExpression>
+            </textField>
             <textField>
                 <reportElement style="Small" x="351" y="9" width="160" height="16"/>
                 <textElement textAlignment="Right"/>
@@ -55,6 +63,7 @@
     <detail>
         <band height="680" splitType="Stretch">
             <staticText><reportElement style="Section" x="0" y="0" width="511" height="18"/><text><![CDATA[Execution overview]]></text></staticText>
+            <textField><reportElement style="Label" x="270" y="2" width="241" height="14"/><textElement textAlignment="Right"/><textFieldExpression><![CDATA["EXECUTION STATUS: " + $P{executionStatus}]]></textFieldExpression></textField>
             <textField><reportElement style="Title" x="0" y="22" width="511" height="30"/><textFieldExpression><![CDATA[$P{algorithmName}]]></textFieldExpression></textField>
             <textField textAdjust="StretchHeight"><reportElement style="Body" x="0" y="54" width="511" height="29"/><textFieldExpression><![CDATA[$P{algorithmDescription}]]></textFieldExpression></textField>
             <line><reportElement x="0" y="91" width="511" height="1" forecolor="#E1E4EE"/></line>
@@ -62,12 +71,12 @@
             <staticText><reportElement style="Section" x="0" y="103" width="511" height="18"/><text><![CDATA[Dataset]]></text></staticText>
             <staticText><reportElement style="Label" x="0" y="128" width="511" height="12"/><text><![CDATA[INPUT]]></text></staticText>
             <textField textAdjust="StretchHeight"><reportElement style="DatasetValue" x="0" y="143" width="511" height="66" backcolor="#F5F6FA" mode="Opaque"/><box leftPadding="8" rightPadding="8" topPadding="2" bottomPadding="2"/><textFieldExpression><![CDATA[$P{inputDataset}]]></textFieldExpression></textField>
-            <staticText><reportElement style="Label" x="0" y="217" width="511" height="12"/><text><![CDATA[OUTPUT]]></text></staticText>
+            <textField><reportElement style="Label" x="0" y="217" width="511" height="12"/><textFieldExpression><![CDATA[$P{stateLabel}]]></textFieldExpression></textField>
             <textField textAdjust="StretchHeight"><reportElement style="DatasetValue" x="0" y="232" width="511" height="66" backcolor="#F5F6FA" mode="Opaque"/><box leftPadding="8" rightPadding="8" topPadding="2" bottomPadding="2"/><textFieldExpression><![CDATA[$P{outputDataset}]]></textFieldExpression></textField>
             <textField isBlankWhenNull="true"><reportElement style="Small" x="0" y="303" width="511" height="15"/><textFieldExpression><![CDATA[$P{searchResult}]]></textFieldExpression></textField>
             <line><reportElement x="0" y="324" width="511" height="1" forecolor="#E1E4EE"/></line>
 
-            <staticText><reportElement style="Section" x="0" y="336" width="511" height="18"/><text><![CDATA[Execution metrics]]></text></staticText>
+            <textField><reportElement style="Section" x="0" y="336" width="511" height="18"/><textFieldExpression><![CDATA[$P{metricsHeading}]]></textFieldExpression></textField>
             <rectangle><reportElement x="0" y="361" width="511" height="111" backcolor="#F5F6FA" mode="Opaque" forecolor="#F5F6FA"/></rectangle>
             <staticText><reportElement style="Label" x="12" y="371" width="155" height="12"/><text><![CDATA[COMPARISONS]]></text></staticText>
             <textField><reportElement style="Value" x="12" y="386" width="155" height="17"/><textFieldExpression><![CDATA[$P{comparisons}]]></textFieldExpression></textField>
@@ -95,7 +104,7 @@
             <line><reportElement x="0" y="607" width="511" height="1" forecolor="#E1E4EE"/></line>
 
             <staticText><reportElement style="Section" x="0" y="619" width="511" height="18"/><text><![CDATA[Execution analysis]]></text></staticText>
-            <textField><reportElement style="Label" x="0" y="644" width="511" height="13"/><textFieldExpression><![CDATA[$P{caseLabel} + "  -  " + $P{observedComplexity}]]></textFieldExpression></textField>
+            <textField><reportElement style="Label" x="0" y="644" width="511" height="13"/><textFieldExpression><![CDATA[$P{caseLabel} + "  -  " + $P{observedComplexity} + "  -  " + $P{playbackPosition}]]></textFieldExpression></textField>
             <textField textAdjust="StretchHeight"><reportElement style="Body" x="0" y="660" width="511" height="20"/><textFieldExpression><![CDATA[$P{analysisExplanation}]]></textFieldExpression></textField>
         </band>
     </detail>
@@ -114,4 +123,24 @@
             </textField>
         </band>
     </pageFooter>
+    <summary>
+        <band height="520" splitType="Stretch">
+            <staticText><reportElement style="Section" x="0" y="0" width="511" height="18"/><text><![CDATA[Execution graph]]></text></staticText>
+            <staticText><reportElement style="Small" x="0" y="22" width="511" height="14"/><text><![CDATA[Actual cumulative comparisons, swaps, and writes through the displayed step.]]></text></staticText>
+            <image scaleImage="RetainShape">
+                <reportElement x="0" y="40" width="511" height="155"/>
+                <imageExpression><![CDATA[$P{operationGraph}]]></imageExpression>
+            </image>
+            <line><reportElement x="0" y="204" width="511" height="1" forecolor="#E1E4EE"/></line>
+            <staticText><reportElement style="Section" x="0" y="214" width="511" height="18"/><text><![CDATA[Trace-derived tree visualization]]></text></staticText>
+            <textField textAdjust="StretchHeight"><reportElement style="Small" x="0" y="237" width="511" height="20"/><textFieldExpression><![CDATA[$P{treeDescription}]]></textFieldExpression></textField>
+            <image scaleImage="RetainShape">
+                <reportElement x="0" y="260" width="511" height="250">
+                    <printWhenExpression><![CDATA[$P{treeVisualization} != null]]></printWhenExpression>
+                </reportElement>
+                <imageExpression><![CDATA[$P{treeVisualization}]]></imageExpression>
+            </image>
+        </band>
+    </summary>
+    <noData><band height="1"/></noData>
 </jasperReport>

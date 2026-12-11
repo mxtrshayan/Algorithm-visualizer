@@ -2,11 +2,16 @@ package studio.algo.algorithm;
 
 import studio.algo.model.Algorithm;
 import studio.algo.trace.Trace;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /** Original Core Java implementations; no library sorting or searching. */
 public final class AlgorithmRunner {
     public Trace run(Algorithm algorithm,int[] input,int target,boolean recording) {
-        Trace t=new Trace(input,recording);t.emit("ready",0,"Dataset loaded. Start the execution to explore each operation.");
+        return run(algorithm,input,target,recording,()->false,event->{});
+    }
+    public Trace run(Algorithm algorithm,int[] input,int target,boolean recording,BooleanSupplier cancellationRequested,Consumer<Trace.Event> eventListener) {
+        Trace t=new Trace(input,recording,cancellationRequested,eventListener);t.emit("ready",0,"Dataset loaded. Start the execution to explore each operation.");
         switch(algorithm) {
             case BUBBLE -> bubble(t); case SELECTION -> selection(t); case INSERTION -> insertion(t);
             case MERGE -> merge(t,0,t.a.length-1,-1,0);case QUICK -> quick(t,0,t.a.length-1,-1,0);
@@ -55,7 +60,7 @@ public final class AlgorithmRunner {
         t.emit("recurse",4,"Recurse into the left half.");merge(t,l,mid,id,depth+1);
         t.node=id;t.low=l;t.high=h;t.emit("recurse",5,"Recurse into the right half.");merge(t,mid+1,h,id,depth+1);
         t.node=id;t.low=l;t.high=h;int[] buffer=new int[h-l+1];
-        for(int i=l;i<=h;i++) {buffer[i-l]=t.a[i];t.writes++;t.iteration(6,"Copy index " + i + " to the merge buffer.",i);}
+        for(int i=l;i<=h;i++) {t.iteration(6,"Copy index " + i + " to the merge buffer.",i);buffer[i-l]=t.a[i];t.bufferWrite(buffer[i-l],6,"Copy index " + i + " to the merge buffer.",i);}
         t.emit("merge",6,"Merge the two ordered halves [" + l + " … " + mid + "] and [" + (mid+1) + " … " + h + "].");
         int i=0,j=mid-l+1,leftEnd=mid-l,k=l;
         while(i<=leftEnd && j<buffer.length) {
